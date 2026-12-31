@@ -1,0 +1,139 @@
+{
+  "trajectory_format": "mini-swe-agent-compatible",
+  "info": {
+    "agent_id": "codex_cli",
+    "experiment_id": "codex_deepseek_eval20_offline",
+    "instance_id": "pallets__flask-5014",
+    "model_name": "deepseek-flash",
+    "reasoning_effort": "high",
+    "container_network": "none",
+    "exit_status": "Submitted",
+    "submission": "diff --git a/src/flask/blueprints.py b/src/flask/blueprints.py\nindex eb50585d..1aa82562 100644\n--- a/src/flask/blueprints.py\n+++ b/src/flask/blueprints.py\n@@ -190,6 +190,9 @@ class Blueprint(Scaffold):\n             root_path=root_path,\n         )\n \n+        if not name:\n+            raise ValueError(\"'name' may not be empty.\")\n+\n         if \".\" in name:\n             raise ValueError(\"'name' may not contain a dot '.' character.\")\n \n",
+    "model_stats": {
+      "input_tokens": 517604,
+      "cached_input_tokens": 512000,
+      "output_tokens": 4523,
+      "reasoning_output_tokens": 1356,
+      "turns": 1,
+      "elapsed_sec": 128.13
+    }
+  },
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are solving SWE-bench task `pallets__flask-5014`.\n\nCRITICAL ENVIRONMENT RULES:\n1. All repository files, Python/conda environment (`testbed`), and tests live INSIDE the offline Docker container `codex-sb-20f68eae` at `/testbed`.\n2. Run EVERY inspection, edit, and test command strictly inside that container using:\n   docker exec codex-sb-20f68eae bash -lc 'source /root/.bashrc 2>/dev/null || true; cd /testbed && <cmd>'\n3. Do NOT modify files on the host machine and do NOT attempt any network/internet access (the container is physically offline with --network none).\n4. Make minimal, clean fixes to resolve the issue, run the relevant unit tests to verify, and leave your final changes uncommitted in `/testbed` (the harness will collect `git diff`).\n5. Do NOT create stray untracked files inside `/testbed`; clean up any temporary scripts.\n\nISSUE DESCRIPTION:\nRequire a non-empty name for Blueprints\nThings do not work correctly if a Blueprint is given an empty name (e.g. #4944).\r\nIt would be helpful if a `ValueError` was raised when trying to do that.\n"
+    },
+    {
+      "role": "system",
+      "content": "[warning/error] Model metadata for `deepseek-flash` not found. Defaulting to fallback metadata; this can degrade performance and cause issues."
+    },
+    {
+      "role": "assistant",
+      "content": "I’ll inspect the Blueprint implementation and existing name-related tests inside the container."
+    },
+    {
+      "role": "assistant",
+      "content": "[bash] /bin/zsh -c \"docker exec codex-sb-20f68eae bash -lc 'source /root/.bashrc 2>/dev/null || true; cd /testbed && git status --short && rg -n \\\"class Blueprint|Blueprint\\\\(\\\" src tests | head -80'\""
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\nbash: line 1: rg: command not found\n\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "[bash] /bin/zsh -c \"docker exec codex-sb-20f68eae bash -lc 'source /root/.bashrc 2>/dev/null || true; cd /testbed && git status --short && grep -R -n \\\"class Blueprint\\\" src tests | head -20 && grep -R -n \\\"Blueprint(\\\" tests/test_blueprints.py | head -40'\""
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\nsrc/flask/blueprints.py:32:class BlueprintSetupState:\nsrc/flask/blueprints.py:117:class Blueprint(Scaffold):\ntests/test_async.py:18:class BlueprintError(Exception):\n9:    frontend = flask.Blueprint(\"frontend\", __name__)\n10:    backend = flask.Blueprint(\"backend\", __name__)\n11:    sideend = flask.Blueprint(\"sideend\", __name__)\n53:    blue = flask.Blueprint(\"blue\", __name__)\n81:    errors = flask.Blueprint(\"errors\", __name__)\n91:    forbidden_bp = flask.Blueprint(\"forbidden_bp\", __name__)\n121:    bp = flask.Blueprint(\"test\", __name__, url_prefix=prefix)\n132:    bp = flask.Blueprint(\"test\", __name__)\n152:    bp = flask.Blueprint(\"frontend\", __name__, url_prefix=\"/<lang_code>\")\n224:    class MyBlueprint(flask.Blueprint):\n228:    blueprint = MyBlueprint(\"blueprint\", __name__, static_folder=\"static\")\n256:        flask.Blueprint(\"app.ui\", __name__)\n260:    test = flask.Blueprint(\"test\", __name__)\n277:    bp = flask.Blueprint(\"bp\", __name__)\n291:    bp = flask.Blueprint(\"bp\", __name__)\n323:    bp = flask.Blueprint(\"bp\", __name__)\n345:    bp = flask.Blueprint(\"bp\", __name__)\n358:    bp = flask.Blueprint(\"bp\", __name__)\n371:    bp = flask.Blueprint(\"bp\", __name__)\n384:    bp = flask.Blueprint(\"bp\", __name__)\n397:    bp = flask.Blueprint(\"bp\", __name__)\n410:    bp = flask.Blueprint(\"bp\", __name__)\n431:    bp = flask.Blueprint(\"bp\", __name__)\n443:    bp = flask.Blueprint(\"bp\", __name__)\n460:    bp = flask.Blueprint(\"bp\", __name__)\n477:    bp = flask.Blueprint(\"bp\", __name__)\n494:    bp = flask.Blueprint(\"bp\", __name__)\n507:    bp = flask.Blueprint(\"bp\", __name__)\n520:    bp = flask.Blueprint(\"bp\", __name__)\n533:    bp = flask.Blueprint(\"bp\", __name__)\n546:    bp = flask.Blueprint(\"bp\", __name__)\n567:    bp = flask.Blueprint(\"bp\", __name__)\n579:    bp = flask.Blueprint(\"bp\", __name__)\n596:    bp = flask.Blueprint(\"bp\", __name__)\n613:    bp = flask.Blueprint(\"bp\", __name__)\n630:    answer_bp = flask.Blueprint(\"answer_bp\", __name__)\n670:    bp = flask.Blueprint(\"bp\", __name__)\n691:    bp = flask.Blueprint(\"bp\", __name__)\n722:    bp = flask.Blueprint(\"bp\", __name__)\n761:    bp = flask.Blueprint(\"bp\", __name__)\n\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "[bash] /bin/zsh -c \"docker exec codex-sb-20f68eae bash -lc 'source /root/.bashrc 2>/dev/null || true; cd /testbed && sed -n \\\"1,240p\\\" src/flask/blueprints.py && sed -n \\\"230,275p\\\" tests/test_blueprints.py && git log -5 --oneline'\""
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\nimport os\nimport typing as t\nfrom collections import defaultdict\nfrom functools import update_wrapper\n\nfrom . import typing as ft\nfrom .scaffold import _endpoint_from_view_func\nfrom .scaffold import _sentinel\nfrom .scaffold import Scaffold\nfrom .scaffold import setupmethod\n\nif t.TYPE_CHECKING:  # pragma: no cover\n    from .app import Flask\n\nDeferredSetupFunction = t.Callable[[\"BlueprintSetupState\"], t.Callable]\nT_after_request = t.TypeVar(\"T_after_request\", bound=ft.AfterRequestCallable)\nT_before_request = t.TypeVar(\"T_before_request\", bound=ft.BeforeRequestCallable)\nT_error_handler = t.TypeVar(\"T_error_handler\", bound=ft.ErrorHandlerCallable)\nT_teardown = t.TypeVar(\"T_teardown\", bound=ft.TeardownCallable)\nT_template_context_processor = t.TypeVar(\n    \"T_template_context_processor\", bound=ft.TemplateContextProcessorCallable\n)\nT_template_filter = t.TypeVar(\"T_template_filter\", bound=ft.TemplateFilterCallable)\nT_template_global = t.TypeVar(\"T_template_global\", bound=ft.TemplateGlobalCallable)\nT_template_test = t.TypeVar(\"T_template_test\", bound=ft.TemplateTestCallable)\nT_url_defaults = t.TypeVar(\"T_url_defaults\", bound=ft.URLDefaultCallable)\nT_url_value_preprocessor = t.TypeVar(\n    \"T_url_value_preprocessor\", bound=ft.URLValuePreprocessorCallable\n)\n\n\nclass BlueprintSetupState:\n    \"\"\"Temporary holder object for registering a blueprint with the\n    application.  An instance of this class is created by the\n    :meth:`~flask.Blueprint.make_setup_state` method and later passed\n    to all register callback functions.\n    \"\"\"\n\n    def __init__(\n        self,\n        blueprint: \"Blueprint\",\n        app: \"Flask\",\n        options: t.Any,\n        first_registration: bool,\n    ) -> None:\n        #: a reference to the current application\n        self.app = app\n\n        #: a reference to the blueprint that created this setup state.\n        self.blueprint = blueprint\n\n        #: a dictionary with all options that were passed to the\n        #: :meth:`~flask.Flask.register_blueprint` method.\n        self.options = options\n\n        #: as blueprints can be registered multiple times with the\n        #: application and not everything wants to be registered\n        #: multiple times on it, this attribute can be used to figure\n        #: out if the blueprint was registered in the past already.\n        self.first_registration = first_registration\n\n        subdomain = self.options.get(\"subdomain\")\n        if subdomain is None:\n            subdomain = self.blueprint.subdomain\n\n        #: The subdomain that the blueprint should be active for, ``None``\n        #: otherwise.\n        self.subdomain = subdomain\n\n        url_prefix = self.options.get(\"url_prefix\")\n        if url_prefix is None:\n            url_prefix = self.blueprint.url_prefix\n        #: The prefix that should be used for all URLs defined on the\n        #: blueprint.\n        self.url_prefix = url_prefix\n\n        self.name = self.options.get(\"name\", blueprint.name)\n        self.name_prefix = self.options.get(\"name_prefix\", \"\")\n\n        #: A dictionary with URL defaults that is added to each and every\n        #: URL that was defined with the blueprint.\n        self.url_defaults = dict(self.blueprint.url_values_defaults)\n        self.url_defaults.update(self.options.get(\"url_defaults\", ()))\n\n    def add_url_rule(\n        self,\n        rule: str,\n        endpoint: t.Optional[str] = None,\n        view_func: t.Optional[t.Callable] = None,\n        **options: t.Any,\n    ) -> None:\n        \"\"\"A helper method to register a rule (and optionally a view function)\n        to the application.  The endpoint is automatically prefixed with the\n        blueprint's name.\n        \"\"\"\n        if self.url_prefix is not None:\n            if rule:\n                rule = \"/\".join((self.url_prefix.rstrip(\"/\"), rule.lstrip(\"/\")))\n            else:\n                rule = self.url_prefix\n        options.setdefault(\"subdomain\", self.subdomain)\n        if endpoint is None:\n            endpoint = _endpoint_from_view_func(view_func)  # type: ignore\n        defaults = self.url_defaults\n        if \"defaults\" in options:\n            defaults = dict(defaults, **options.pop(\"defaults\"))\n\n        self.app.add_url_rule(\n            rule,\n            f\"{self.name_prefix}.{self.name}.{endpoint}\".lstrip(\".\"),\n            view_func,\n            defaults=defaults,\n            **options,\n        )\n\n\nclass Blueprint(Scaffold):\n    \"\"\"Represents a blueprint, a collection of routes and other\n    app-related functions that can be registered on a real application\n    later.\n\n    A blueprint is an object that allows defining application functions\n    without requiring an application object ahead of time. It uses the\n    same decorators as :class:`~flask.Flask`, but defers the need for an\n    application by recording them for later registration.\n\n    Decorating a function with a blueprint creates a deferred function\n    that is called with :class:`~flask.blueprints.BlueprintSetupState`\n    when the blueprint is registered on an application.\n\n    See :doc:`/blueprints` for more information.\n\n    :param name: The name of the blueprint. Will be prepended to each\n        endpoint name.\n    :param import_name: The name of the blueprint package, usually\n        ``__name__``. This helps locate the ``root_path`` for the\n        blueprint.\n    :param static_folder: A folder with static files that should be\n        served by the blueprint's static route. The path is relative to\n        the blueprint's root path. Blueprint static files are disabled\n        by default.\n    :param static_url_path: The url to serve static files from.\n        Defaults to ``static_folder``. If the blueprint does not have\n        a ``url_prefix``, the app's static route will take precedence,\n        and the blueprint's static files won't be accessible.\n    :param template_folder: A folder with templates that should be added\n        to the app's template search path. The path is relative to the\n        blueprint's root path. Blueprint templates are disabled by\n        default. Blueprint templates have a lower precedence than those\n        in the app's templates folder.\n    :param url_prefix: A path to prepend to all of the blueprint's URLs,\n        to make them distinct from the rest of the app's routes.\n    :param subdomain: A subdomain that blueprint routes will match on by\n        default.\n    :param url_defaults: A dict of default values that blueprint routes\n        will receive by default.\n    :param root_path: By default, the blueprint will automatically set\n        this based on ``import_name``. In certain situations this\n        automatic detection can fail, so the path can be specified\n        manually instead.\n\n    .. versionchanged:: 1.1.0\n        Blueprints have a ``cli`` group to register nested CLI commands.\n        The ``cli_group`` parameter controls the name of the group under\n        the ``flask`` command.\n\n    .. versionadded:: 0.7\n    \"\"\"\n\n    _got_registered_once = False\n\n    def __init__(\n        self,\n        name: str,\n        import_name: str,\n        static_folder: t.Optional[t.Union[str, os.PathLike]] = None,\n        static_url_path: t.Optional[str] = None,\n        template_folder: t.Optional[t.Union[str, os.PathLike]] = None,\n        url_prefix: t.Optional[str] = None,\n        subdomain: t.Optional[str] = None,\n        url_defaults: t.Optional[dict] = None,\n        root_path: t.Optional[str] = None,\n        cli_group: t.Optional[str] = _sentinel,  # type: ignore\n    ):\n        super().__init__(\n            import_name=import_name,\n            static_folder=static_folder,\n            static_url_path=static_url_path,\n            template_folder=template_folder,\n            root_path=root_path,\n        )\n\n        if \".\" in name:\n            raise ValueError(\"'name' may not contain a dot '.' character.\")\n\n        self.name = name\n        self.url_prefix = url_prefix\n        self.subdomain = subdomain\n        self.deferred_functions: t.List[DeferredSetupFunction] = []\n\n        if url_defaults is None:\n            url_defaults = {}\n\n        self.url_values_defaults = url_defaults\n        self.cli_group = cli_group\n        self._blueprints: t.List[t.Tuple[\"Blueprint\", dict]] = []\n\n    def _check_setup_finished(self, f_name: str) -> None:\n        if self._got_registered_once:\n            raise AssertionError(\n                f\"The setup method '{f_name}' can no longer be called on the blueprint\"\n                f\" '{self.name}'. It has already been registered at least once, any\"\n                \" changes will not be applied consistently.\\n\"\n                \"Make sure all imports, decorators, functions, etc. needed to set up\"\n                \" the blueprint are done before registering it.\"\n            )\n\n    @setupmethod\n    def record(self, func: t.Callable) -> None:\n        \"\"\"Registers a function that is called when the blueprint is\n        registered on the application.  This function is called with the\n        state as argument as returned by the :meth:`make_setup_state`\n        method.\n        \"\"\"\n        self.deferred_functions.append(func)\n\n    @setupmethod\n    def record_once(self, func: t.Callable) -> None:\n        \"\"\"Works like :meth:`record` but wraps the function in another\n        function that will ensure the function is only called once.  If the\n        blueprint is registered a second time on the application, the\n        function passed is not called.\n        \"\"\"\n\n        def wrapper(state: BlueprintSetupState) -> None:\n            if state.first_registration:\n                func(state)\n\n        self.record(update_wrapper(wrapper, func))\n\n\n    # try/finally, in case other tests use this app for Blueprint tests.\n    max_age_default = app.config[\"SEND_FILE_MAX_AGE_DEFAULT\"]\n    try:\n        with app.test_request_context():\n            unexpected_max_age = 3600\n            if app.config[\"SEND_FILE_MAX_AGE_DEFAULT\"] == unexpected_max_age:\n                unexpected_max_age = 7200\n            app.config[\"SEND_FILE_MAX_AGE_DEFAULT\"] = unexpected_max_age\n            rv = blueprint.send_static_file(\"index.html\")\n            cc = parse_cache_control_header(rv.headers[\"Cache-Control\"])\n            assert cc.max_age == 100\n            rv.close()\n    finally:\n        app.config[\"SEND_FILE_MAX_AGE_DEFAULT\"] = max_age_default\n\n\ndef test_templates_list(test_apps):\n    from blueprintapp import app\n\n    templates = sorted(app.jinja_env.list_templates())\n    assert templates == [\"admin/index.html\", \"frontend/index.html\"]\n\n\ndef test_dotted_name_not_allowed(app, client):\n    with pytest.raises(ValueError):\n        flask.Blueprint(\"app.ui\", __name__)\n\n\ndef test_dotted_names_from_app(app, client):\n    test = flask.Blueprint(\"test\", __name__)\n\n    @app.route(\"/\")\n    def app_index():\n        return flask.url_for(\"test.index\")\n\n    @test.route(\"/test/\")\n    def index():\n        return flask.url_for(\"app_index\")\n\n    app.register_blueprint(test)\n\n    rv = client.get(\"/\")\n    assert rv.data == b\"/test/\"\n\n\n966bb873 SWE-bench\n7ee9ceb7 Merge branch '2.2.x'\ncac56a2b Merge pull request #5026 from pallets/werkzeug-compat\nc4b39ba2 replace werkzeug.urls with urllib.parse\ne7f8ae01 Merge pull request #5025 from pallets/update-requirements\n\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "The constructor already rejects dotted names; I’ll add the matching empty-name validation immediately before it."
+    },
+    {
+      "role": "assistant",
+      "content": "[bash] /bin/zsh -c \"docker exec codex-sb-20f68eae bash -lc 'source /root/.bashrc 2>/dev/null || true; cd /testbed && apply_patch <<'\\\"'\\\"'PATCH'\\\"'\\\"'\n*** Begin Patch\n*** Update File: src/flask/blueprints.py\n@@\n-        if \\\".\\\" in name:\n+        if not name:\n+            raise ValueError(\\\"'name' may not be empty.\\\")\n+\n+        if \\\".\\\" in name:\n             raise ValueError(\\\"'name' may not contain a dot '.' character.\\\")\n*** End Patch\nPATCH'\""
+    },
+    {
+      "role": "user",
+      "content": "<returncode>127</returncode>\n<output>\nbash: line 1: apply_patch: command not found\n\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "`apply_patch` isn’t on the container’s PATH, so I’m locating its helper before editing."
+    },
+    {
+      "role": "assistant",
+      "content": "[bash] /bin/zsh -c \"docker exec codex-sb-20f68eae bash -lc 'find / -name apply_patch -type f 2>/dev/null | head -20'\""
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "[bash] /bin/zsh -c \"docker exec codex-sb-20f68eae bash -lc 'command -v patch || true; command -v git || true; command -v python || true'\""
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n/usr/bin/patch\n/usr/bin/git\n/opt/miniconda3/envs/testbed/bin/python\n\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "[bash] /bin/zsh -c \"docker exec codex-sb-20f68eae bash -lc 'source /root/.bashrc 2>/dev/null || true; cd /testbed && patch -p0 <<'\\\"'\\\"'PATCH'\\\"'\\\"'\n--- src/flask/blueprints.py\n+++ src/flask/blueprints.py\n@@ -176,6 +176,9 @@ class Blueprint(Scaffold):\n             root_path=root_path,\n         )\n \n+        if not name:\n+            raise ValueError(\\\"'\\\"'\\\"'name'\\\"'\\\"' may not be empty.\\\")\n+\n         if \\\".\\\" in name:\n             raise ValueError(\\\"'\\\"'\\\"'name'\\\"'\\\"' may not contain a dot '\\\"'\\\"'.'\\\"'\\\"' character.\\\")\n \nPATCH'\""
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\npatching file src/flask/blueprints.py\nHunk #1 succeeded at 190 (offset 14 lines).\n\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "Validation is in place; I’ll run the blueprint tests and directly verify both empty and dotted names raise `ValueError`."
+    },
+    {
+      "role": "assistant",
+      "content": "[bash] /bin/zsh -c \"docker exec codex-sb-20f68eae bash -lc 'source /root/.bashrc 2>/dev/null || true; cd /testbed && python -m pytest tests/test_blueprints.py -q && python - <<'\\\"'\\\"'PY'\\\"'\\\"'\nimport flask\n\nfor name in (\\\"\\\", None):\n    try:\n        flask.Blueprint(name, __name__)\n    except ValueError as e:\n        assert str(e) == \\\"'\\\\''name'\\\\'' may not be empty.\\\", str(e)\n    else:\n        raise AssertionError(f\\\"Blueprint({name\"'!r}) did not raise\")\n\ntry:\n    flask.Blueprint(\"app.ui\", __name__)\nexcept ValueError as e:\n    assert str(e) == \"'\"'\\\\''name'\\\\'' may not contain a dot '\\\\''.'\\\\'' character.\\\", str(e)\nelse:\n    raise AssertionError(\\\"dotted name did not raise\\\")\n\nassert flask.Blueprint(\\\"valid\\\", __name__).name == \\\"valid\\\"\nPY'\""
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n...........................................................              [100%]\n59 passed in 0.13s\n\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "The targeted suite passes; I’ll check the final diff and working tree for stray files."
+    },
+    {
+      "role": "assistant",
+      "content": "[bash] /bin/zsh -c \"docker exec codex-sb-20f68eae bash -lc 'source /root/.bashrc 2>/dev/null || true; cd /testbed && git status --short && git diff --check && git diff -- src/flask/blueprints.py'\""
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n M src/flask/blueprints.py\n?? src/flask/blueprints.py.orig\ndiff --git a/src/flask/blueprints.py b/src/flask/blueprints.py\nindex eb50585d..1aa82562 100644\n--- a/src/flask/blueprints.py\n+++ b/src/flask/blueprints.py\n@@ -190,6 +190,9 @@ class Blueprint(Scaffold):\n             root_path=root_path,\n         )\n \n+        if not name:\n+            raise ValueError(\"'name' may not be empty.\")\n+\n         if \".\" in name:\n             raise ValueError(\"'name' may not contain a dot '.' character.\")\n \n\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "`patch` left a backup file; I’ll remove it so only the source change remains."
+    },
+    {
+      "role": "assistant",
+      "content": "[bash] /bin/zsh -c \"docker exec codex-sb-20f68eae bash -lc 'source /root/.bashrc 2>/dev/null || true; cd /testbed && rm src/flask/blueprints.py.orig && git status --short && git diff --check'\""
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n M src/flask/blueprints.py\n\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "Updated `src/flask/blueprints.py:193` to raise `ValueError(\"'name' may not be empty.\")` when a Blueprint name is empty or `None`.\n\nValidation:\n- `python -m pytest tests/test_blueprints.py -q` — 59 passed\n- Verified empty, `None`, dotted, and valid names directly\n- Working tree contains only the uncommitted source change"
+    }
+  ]
+}

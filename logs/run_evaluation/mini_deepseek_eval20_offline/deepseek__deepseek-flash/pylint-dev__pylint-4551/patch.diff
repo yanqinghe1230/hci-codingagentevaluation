@@ -1,0 +1,223 @@
+diff --git a/pylint/pyreverse/inspector.py b/pylint/pyreverse/inspector.py
+index 8fa12202..7cbba261 100644
+--- a/pylint/pyreverse/inspector.py
++++ b/pylint/pyreverse/inspector.py
+@@ -28,6 +28,145 @@ def _iface_hdlr(_):
+     return True
+ 
+ 
++def _unpack_annotation_inferred(inferred):
++    """Yield inferred class nodes from an annotation inference result."""
++    for value in inferred:
++        if value is astroid.Uninferable or isinstance(value, astroid.Const):
++            continue
++        if isinstance(value, astroid.Instance):
++            value = value._proxied
++        if isinstance(value, astroid.ClassDef):
++            yield value
++
++
++def _infer_annotation(annotation):
++    """Infer a type annotation to a list of class nodes.
++
++    Type annotations are not necessarily reflected by the inference of the
++    annotated value (for example ``a: str = None``).  Resolving the
++    annotation itself gives pyreverse the information it needs to display
++    the type and to compute associations.
++    """
++    if annotation is None:
++        return []
++    inferred = []
++    if isinstance(annotation, astroid.Const):
++        # A string annotation is a forward reference.  Resolve simple names
++        # in the scope where the annotation was written.
++        if isinstance(annotation.value, str):
++            name = annotation.value.strip()
++            if name.isidentifier():
++                try:
++                    _, values = annotation.root().lookup(name)
++                except astroid.AstroidError:
++                    values = ()
++                for value in values:
++                    try:
++                        inferred.extend(_unpack_annotation_inferred(value.infer()))
++                    except astroid.AstroidError:
++                        continue
++    else:
++        try:
++            inferred.extend(_unpack_annotation_inferred(annotation.infer()))
++        except astroid.AstroidError:
++            pass
++
++    # Keep the inferred types unique while preserving order.
++    unique = []
++    seen = set()
++    for value in inferred:
++        key = (value.qname(), value.name)
++        if key not in seen:
++            seen.add(key)
++            unique.append(value)
++    return unique
++
++
++def _get_argument_annotation(func_node, arg_name):
++    """Return the annotation of one of a function's arguments, if any."""
++    arguments = getattr(func_node, "args", None)
++    if arguments is None:
++        return None
++    arg_nodes = list(getattr(arguments, "posonlyargs", ())) + list(arguments.args)
++    annotations = (
++        list(getattr(arguments, "posonlyargs_annotations", ()))
++        + list(getattr(arguments, "annotations", ()))
++    )
++    for arg_node, annotation in zip(arg_nodes, annotations):
++        if arg_node.name == arg_name:
++            return annotation
++    for arg_node, annotation in zip(
++        getattr(arguments, "kwonlyargs", ()),
++        getattr(arguments, "kwonlyargs_annotations", ()),
++    ):
++        if arg_node.name == arg_name:
++            return annotation
++    if getattr(arguments, "vararg", None) is not None:
++        if arguments.vararg.name == arg_name:
++            return getattr(arguments, "varargannotation", None)
++    if getattr(arguments, "kwarg", None) is not None:
++        if arguments.kwarg.name == arg_name:
++            return getattr(arguments, "kwargannotation", None)
++    return None
++
++
++def _get_type_comment_argument(func_node, arg_name):
++    """Return a function type comment annotation for an argument, if any."""
++    type_comment_args = getattr(func_node, "type_comment_args", None)
++    if not type_comment_args:
++        return None
++    arguments = getattr(func_node, "args", None)
++    if arguments is None:
++        return None
++    arg_nodes = list(getattr(arguments, "posonlyargs", ())) + list(arguments.args)
++    # PEP 484 type comments for methods omit the ``self``/``cls`` argument.
++    if (
++        arg_nodes
++        and arg_nodes[0].name in {"self", "cls"}
++        and len(type_comment_args) == len(arg_nodes) - 1
++    ):
++        arg_nodes = arg_nodes[1:]
++    for arg_node, annotation in zip(arg_nodes, type_comment_args):
++        if arg_node.name == arg_name:
++            return annotation
++    return None
++
++
++def _get_annotation(node):
++    """Return the type annotation associated with an assignment node."""
++    parent = getattr(node, "parent", None)
++    if isinstance(parent, astroid.AnnAssign):
++        return parent.annotation
++    if isinstance(parent, astroid.Assign):
++        type_annotation = getattr(parent, "type_annotation", None)
++        if type_annotation is not None:
++            return type_annotation
++        value = parent.value
++        if isinstance(value, astroid.Name):
++            frame = node.frame()
++            annotation = _get_argument_annotation(frame, value.name)
++            if annotation is None:
++                annotation = _get_type_comment_argument(frame, value.name)
++            if annotation is not None:
++                return annotation
++            # The assigned value could itself be an annotated local variable.
++            try:
++                _, assignments = value.lookup(value.name)
++            except astroid.AstroidError:
++                assignments = ()
++            for assignment in assignments:
++                assignment_parent = getattr(assignment, "parent", None)
++                if isinstance(assignment_parent, astroid.AnnAssign):
++                    return assignment_parent.annotation
++                if isinstance(assignment_parent, astroid.Assign):
++                    type_annotation = getattr(
++                        assignment_parent, "type_annotation", None
++                    )
++                    if type_annotation is not None:
++                        return type_annotation
++    return None
++
++
+ def _astroid_wrapper(func, modname):
+     print("parsing %s..." % modname)
+     try:
+@@ -166,6 +305,14 @@ class Linker(IdGeneratorMixIn, utils.LocalsVisitor):
+             for assignattr in assignattrs:
+                 if not isinstance(assignattr, astroid.Unknown):
+                     self.handle_assignattr_type(assignattr, node)
++        # resolve type annotations on class attributes
++        for child in node.body:
++            if isinstance(child, astroid.AnnAssign) and isinstance(
++                child.target, astroid.AssignName
++            ):
++                self._add_annotation_types(
++                    node.locals_type, child.target.name, child.annotation
++                )
+         # resolve implemented interface
+         try:
+             node.implements = list(interfaces(node, self.inherited_interfaces))
+@@ -218,23 +365,50 @@ class Linker(IdGeneratorMixIn, utils.LocalsVisitor):
+                     self.visit_module(frame)
+ 
+             current = frame.locals_type[node.name]
+-            values = set(node.infer())
++            annotation = _get_annotation(node)
++            annotation_types = _infer_annotation(annotation)
++            if annotation_types:
++                values = set(annotation_types)
++            else:
++                values = set(node.infer())
+             frame.locals_type[node.name] = list(set(current) | values)
+         except astroid.InferenceError:
+             pass
+ 
++    @staticmethod
++    def _add_annotation_types(type_mapping, name, annotation):
++        """Add the classes inferred from an annotation to a type mapping."""
++        for inferred in _infer_annotation(annotation):
++            current = type_mapping[name]
++            if not any(
++                existing is inferred
++                or (
++                    getattr(existing, "name", None) == inferred.name
++                    and getattr(existing, "qname", lambda: None)()
++                    == inferred.qname()
++                )
++                for existing in current
++            ):
++                current.append(inferred)
++
+     @staticmethod
+     def handle_assignattr_type(node, parent):
+         """handle an astroid.assignattr node
+ 
+         handle instance_attrs_type
+         """
+-        try:
+-            values = set(node.infer())
+-            current = set(parent.instance_attrs_type[node.attrname])
+-            parent.instance_attrs_type[node.attrname] = list(current | values)
+-        except astroid.InferenceError:
+-            pass
++        annotation = _get_annotation(node)
++        annotation_types = _infer_annotation(annotation)
++        if annotation_types:
++            values = set(annotation_types)
++        else:
++            values = set()
++            try:
++                values = set(node.infer())
++            except astroid.InferenceError:
++                pass
++        current = set(parent.instance_attrs_type[node.attrname])
++        parent.instance_attrs_type[node.attrname] = list(current | values)
+ 
+     def visit_import(self, node):
+         """visit an astroid.Import node

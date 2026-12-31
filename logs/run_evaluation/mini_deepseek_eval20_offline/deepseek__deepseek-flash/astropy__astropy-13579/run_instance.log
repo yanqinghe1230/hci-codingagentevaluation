@@ -1,0 +1,126 @@
+2026-12-28 16:48:24,805 - INFO - Creating container for astropy__astropy-13579...
+2026-12-28 16:48:24,842 - INFO - Container for astropy__astropy-13579 created: 3683edb2be010aa409b4910ab4243b6ab0cced4eb1bcd5ca4b406d56adc8229f
+2026-12-28 16:48:24,922 - INFO - Container for astropy__astropy-13579 started: 3683edb2be010aa409b4910ab4243b6ab0cced4eb1bcd5ca4b406d56adc8229f
+2026-12-28 16:48:24,922 - INFO - Intermediate patch for astropy__astropy-13579 written to logs/run_evaluation/mini_deepseek_eval20_offline/deepseek__deepseek-flash/astropy__astropy-13579/patch.diff, now applying to container...
+2026-12-28 16:48:25,011 - INFO - >>>>> Applied Patch:
+Checking patch astropy/wcs/wcsapi/wrappers/sliced_wcs.py...
+Applied patch astropy/wcs/wcsapi/wrappers/sliced_wcs.py cleanly.
+
+2026-12-28 16:48:25,456 - INFO - Git diff before:
+diff --git a/astropy/wcs/wcsapi/wrappers/sliced_wcs.py b/astropy/wcs/wcsapi/wrappers/sliced_wcs.py
+index d7605b078..dedbff69f 100644
+--- a/astropy/wcs/wcsapi/wrappers/sliced_wcs.py
++++ b/astropy/wcs/wcsapi/wrappers/sliced_wcs.py
+@@ -244,6 +244,23 @@ class SlicedLowLevelWCS(BaseWCSWrapper):
+ 
+     def world_to_pixel_values(self, *world_arrays):
+         world_arrays = tuple(map(np.asanyarray, world_arrays))
++
++        # For any world dimensions that have been dropped, we need to use the
++        # world coordinate values corresponding to the fixed pixel coordinates
++        # of the slice. These are found by transforming the sliced pixel
++        # position through the underlying WCS. Since dropped world dimensions
++        # are uncorrelated with the kept pixel dimensions, these values do not
++        # depend on the kept pixel coordinates, and we can use zero for them.
++        dropped_world = {}
++        if len(self._world_keep) < self._wcs.world_n_dim:
++            world_arrays_dropped = self._pixel_to_world_values_all(
++                *([0] * self.pixel_n_dim))
++            if self._wcs.world_n_dim == 1:
++                world_arrays_dropped = (world_arrays_dropped,)
++            for iworld in range(self._wcs.world_n_dim):
++                if iworld not in self._world_keep:
++                    dropped_world[iworld] = world_arrays_dropped[iworld]
++
+         world_arrays_new = []
+         iworld_curr = -1
+         for iworld in range(self._wcs.world_n_dim):
+@@ -251,10 +268,14 @@ class SlicedLowLevelWCS(BaseWCSWrapper):
+                 iworld_curr += 1
+                 world_arrays_new.append(world_arrays[iworld_curr])
+             else:
+-                world_arrays_new.append(1.)
++                world_arrays_new.append(dropped_world[iworld])
+ 
+         world_arrays_new = np.broadcast_arrays(*world_arrays_new)
+-        pixel_arrays = list(self._wcs.world_to_pixel_values(*world_arrays_new))
++        pixel_arrays = self._wcs.world_to_pixel_values(*world_arrays_new)
++        if self._wcs.pixel_n_dim == 1:
++            pixel_arrays = [pixel_arrays]
++        else:
++            pixel_arrays = list(pixel_arrays)
+ 
+         for ipixel in range(self._wcs.pixel_n_dim):
+             if isinstance(self._slices_pixel[ipixel], slice) and self._slices_pixel[ipixel].start is not None:
+@@ -264,7 +285,7 @@ class SlicedLowLevelWCS(BaseWCSWrapper):
+         if isinstance(pixel_arrays, np.ndarray) and not pixel_arrays.shape:
+             return pixel_arrays
+         pixel = tuple(pixel_arrays[ip] for ip in self._pixel_keep)
+-        if self.pixel_n_dim == 1 and self._wcs.pixel_n_dim > 1:
++        if self.pixel_n_dim == 1:
+             pixel = pixel[0]
+         return pixel
+2026-12-28 16:48:25,456 - INFO - Eval script for astropy__astropy-13579 written to logs/run_evaluation/mini_deepseek_eval20_offline/deepseek__deepseek-flash/astropy__astropy-13579/eval.sh; copying to container...
+2026-12-28 16:50:05,332 - INFO - Test runtime: 99.84 seconds
+2026-12-28 16:50:05,333 - INFO - Test output for astropy__astropy-13579 written to logs/run_evaluation/mini_deepseek_eval20_offline/deepseek__deepseek-flash/astropy__astropy-13579/test_output.txt
+2026-12-28 16:50:05,388 - INFO - Git diff after:
+diff --git a/astropy/wcs/wcsapi/wrappers/sliced_wcs.py b/astropy/wcs/wcsapi/wrappers/sliced_wcs.py
+index d7605b078..dedbff69f 100644
+--- a/astropy/wcs/wcsapi/wrappers/sliced_wcs.py
++++ b/astropy/wcs/wcsapi/wrappers/sliced_wcs.py
+@@ -244,6 +244,23 @@ class SlicedLowLevelWCS(BaseWCSWrapper):
+ 
+     def world_to_pixel_values(self, *world_arrays):
+         world_arrays = tuple(map(np.asanyarray, world_arrays))
++
++        # For any world dimensions that have been dropped, we need to use the
++        # world coordinate values corresponding to the fixed pixel coordinates
++        # of the slice. These are found by transforming the sliced pixel
++        # position through the underlying WCS. Since dropped world dimensions
++        # are uncorrelated with the kept pixel dimensions, these values do not
++        # depend on the kept pixel coordinates, and we can use zero for them.
++        dropped_world = {}
++        if len(self._world_keep) < self._wcs.world_n_dim:
++            world_arrays_dropped = self._pixel_to_world_values_all(
++                *([0] * self.pixel_n_dim))
++            if self._wcs.world_n_dim == 1:
++                world_arrays_dropped = (world_arrays_dropped,)
++            for iworld in range(self._wcs.world_n_dim):
++                if iworld not in self._world_keep:
++                    dropped_world[iworld] = world_arrays_dropped[iworld]
++
+         world_arrays_new = []
+         iworld_curr = -1
+         for iworld in range(self._wcs.world_n_dim):
+@@ -251,10 +268,14 @@ class SlicedLowLevelWCS(BaseWCSWrapper):
+                 iworld_curr += 1
+                 world_arrays_new.append(world_arrays[iworld_curr])
+             else:
+-                world_arrays_new.append(1.)
++                world_arrays_new.append(dropped_world[iworld])
+ 
+         world_arrays_new = np.broadcast_arrays(*world_arrays_new)
+-        pixel_arrays = list(self._wcs.world_to_pixel_values(*world_arrays_new))
++        pixel_arrays = self._wcs.world_to_pixel_values(*world_arrays_new)
++        if self._wcs.pixel_n_dim == 1:
++            pixel_arrays = [pixel_arrays]
++        else:
++            pixel_arrays = list(pixel_arrays)
+ 
+         for ipixel in range(self._wcs.pixel_n_dim):
+             if isinstance(self._slices_pixel[ipixel], slice) and self._slices_pixel[ipixel].start is not None:
+@@ -264,7 +285,7 @@ class SlicedLowLevelWCS(BaseWCSWrapper):
+         if isinstance(pixel_arrays, np.ndarray) and not pixel_arrays.shape:
+             return pixel_arrays
+         pixel = tuple(pixel_arrays[ip] for ip in self._pixel_keep)
+-        if self.pixel_n_dim == 1 and self._wcs.pixel_n_dim > 1:
++        if self.pixel_n_dim == 1:
+             pixel = pixel[0]
+         return pixel
+2026-12-28 16:50:05,388 - INFO - Grading answer for astropy__astropy-13579...
+2026-12-28 16:50:05,392 - INFO - report: {'astropy__astropy-13579': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'infra_failure': False, 'tests_status': {'FAIL_TO_PASS': {'success': ['astropy/wcs/wcsapi/wrappers/tests/test_sliced_wcs.py::test_coupled_world_slicing'], 'failure': []}, 'PASS_TO_PASS': {'success': ['astropy/wcs/wcsapi/wrappers/tests/test_sliced_wcs.py::test_invalid_slices', 'astropy/wcs/wcsapi/wrappers/tests/test_sliced_wcs.py::test_sanitize_slice[item0-4-expected0]', 'astropy/wcs/wcsapi/wrappers/tests/test_sliced_wcs.py::test_sanitize_slice[item1-5-expected1]', 'astropy/wcs/wcsapi/wrappers/tests/test_sliced_wcs.py::test_sanitize_slice[item2-10-expected2]', 'astropy/wcs/wcsapi/wrappers/tests/test_sliced_wcs.py::test_ellipsis', 'astropy/wcs/wcsapi/wrappers/tests/test_sliced_wcs.py::test_pixel_to_world_broadcasting', 'astropy/wcs/wcsapi/wrappers/tests/test_sliced_wcs.py::test_world_to_pixel_broadcasting', 'astropy/wcs/wcsapi/wrappers/tests/test_sliced_wcs.py::test_spectral_slice', 'astropy/wcs/wcsapi/wrappers/tests/test_sliced_wcs.py::test_spectral_range', 'astropy/wcs/wcsapi/wrappers/tests/test_sliced_wcs.py::test_celestial_slice', 'astropy/wcs/wcsapi/wrappers/tests/test_sliced_wcs.py::test_celestial_range', 'astropy/wcs/wcsapi/wrappers/tests/test_sliced_wcs.py::test_celestial_range_rot', 'astropy/wcs/wcsapi/wrappers/tests/test_sliced_wcs.py::test_no_array_shape', 'astropy/wcs/wcsapi/wrappers/tests/test_sliced_wcs.py::test_ellipsis_none_types', 'astropy/wcs/wcsapi/wrappers/tests/test_sliced_wcs.py::test_combine_slices[slice10-slice20-expected0]', 'astropy/wcs/wcsapi/wrappers/tests/test_sliced_wcs.py::test_combine_slices[slice11-slice21-expected1]', 'astropy/wcs/wcsapi/wrappers/tests/test_sliced_wcs.py::test_combine_slices[slice12-slice22-expected2]', 'astropy/wcs/wcsapi/wrappers/tests/test_sliced_wcs.py::test_combine_slices[slice13-slice23-expected3]', 'astropy/wcs/wcsapi/wrappers/tests/test_sliced_wcs.py::test_combine_slices[slice14-slice24-expected4]', 'astropy/wcs/wcsapi/wrappers/tests/test_sliced_wcs.py::test_combine_slices[slice15-slice25-expected5]', 'astropy/wcs/wcsapi/wrappers/tests/test_sliced_wcs.py::test_combine_slices[slice16-slice26-expected6]', 'astropy/wcs/wcsapi/wrappers/tests/test_sliced_wcs.py::test_combine_slices[slice17-slice27-expected7]', 'astropy/wcs/wcsapi/wrappers/tests/test_sliced_wcs.py::test_combine_slices[slice18-slice28-expected8]', 'astropy/wcs/wcsapi/wrappers/tests/test_sliced_wcs.py::test_combine_slices[slice19-slice29-expected9]', 'astropy/wcs/wcsapi/wrappers/tests/test_sliced_wcs.py::test_combine_slices[slice110-slice210-expected10]', 'astropy/wcs/wcsapi/wrappers/tests/test_sliced_wcs.py::test_combine_slices[slice111-slice211-expected11]', 'astropy/wcs/wcsapi/wrappers/tests/test_sliced_wcs.py::test_combine_slices[slice112-slice212-expected12]', 'astropy/wcs/wcsapi/wrappers/tests/test_sliced_wcs.py::test_combine_slices[slice113-slice213-expected13]', 'astropy/wcs/wcsapi/wrappers/tests/test_sliced_wcs.py::test_combine_slices[slice114-slice214-expected14]', 'astropy/wcs/wcsapi/wrappers/tests/test_sliced_wcs.py::test_combine_slices[slice115-slice215-expected15]', 'astropy/wcs/wcsapi/wrappers/tests/test_sliced_wcs.py::test_combine_slices[slice116-3-3]', 'astropy/wcs/wcsapi/wrappers/tests/test_sliced_wcs.py::test_combine_slices[slice117-3-5]', 'astropy/wcs/wcsapi/wrappers/tests/test_sliced_wcs.py::test_combine_slices[slice118-3-3]', 'astropy/wcs/wcsapi/wrappers/tests/test_sliced_wcs.py::test_combine_slices[slice119-3-5]', 'astropy/wcs/wcsapi/wrappers/tests/test_sliced_wcs.py::test_nested_slicing', 'astropy/wcs/wcsapi/wrappers/tests/test_sliced_wcs.py::test_too_much_slicing', 'astropy/wcs/wcsapi/wrappers/tests/test_sliced_wcs.py::test_1d_sliced_low_level', 'astropy/wcs/wcsapi/wrappers/tests/test_sliced_wcs.py::test_dropped_dimensions', 'astropy/wcs/wcsapi/wrappers/tests/test_sliced_wcs.py::test_dropped_dimensions_4d', 'astropy/wcs/wcsapi/wrappers/tests/test_sliced_wcs.py::test_pixel_to_world_values_different_int_types'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for astropy__astropy-13579: resolved: True
+2026-12-28 16:50:05,392 - INFO - Attempting to stop container sweb.eval.astropy__astropy-13579.mini_deepseek_eval20_offline...
+2026-12-28 16:50:20,538 - INFO - Container sweb.eval.astropy__astropy-13579.mini_deepseek_eval20_offline stopped successfully.
+2026-12-28 16:50:20,538 - INFO - Attempting to remove container sweb.eval.astropy__astropy-13579.mini_deepseek_eval20_offline...
+2026-12-28 16:50:20,576 - INFO - Container sweb.eval.astropy__astropy-13579.mini_deepseek_eval20_offline removed successfully.

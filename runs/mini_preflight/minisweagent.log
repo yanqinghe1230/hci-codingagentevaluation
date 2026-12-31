@@ -1,0 +1,7 @@
+2026-12-28 14:42:54,922 - minisweagent - INFO - Loading dataset princeton-nlp/SWE-Bench_Verified, split test...
+2026-12-28 14:43:12,383 - minisweagent - INFO - Instance filter: 500 -> 1 instances
+2026-12-28 14:43:12,385 - minisweagent - INFO - Running on 1 instances...
+2026-12-28 14:43:12,385 - minisweagent - INFO - Building agent config from specs: ['/opt/miniconda3/envs/hci/lib/python3.11/site-packages/minisweagent/config/benchmarks/swebench.yaml']
+2026-12-28 14:43:13,404 - minisweagent.environment - DEBUG - Starting container with command: docker run -d --name minisweagent-7c4e9e12 -w /testbed --rm docker.io/swebench/sweb.eval.x86_64.pallets_1776_flask-5014:latest sleep 2h
+2026-12-28 14:43:13,585 - minisweagent.environment - INFO - Started container minisweagent-7c4e9e12 with ID 21f3230ad1b21610cd6a5b409a1909736bc9dc16d207f14995ff7a6e27e830d9
+2026-12-28 14:43:36,835 - minisweagent - INFO - Saved trajectory to 'runs/mini_preflight/pallets__flask-5014/pallets__flask-5014.traj.json'

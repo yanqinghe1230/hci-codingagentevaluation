@@ -1,0 +1,43 @@
+diff --git a/lib/matplotlib/axes/_base.py b/lib/matplotlib/axes/_base.py
+index 5203e3232c..1a72d99e8f 100644
+--- a/lib/matplotlib/axes/_base.py
++++ b/lib/matplotlib/axes/_base.py
+@@ -1236,6 +1236,8 @@ class _AxesBase(martist.Artist):
+         x0, x1 = other.get_xlim()
+         self.set_xlim(x0, x1, emit=False, auto=other.get_autoscalex_on())
+         self.xaxis._scale = other.xaxis._scale
++        self.xaxis.converter = other.xaxis.converter
++        self.xaxis.units = other.xaxis.units
+ 
+     def sharey(self, other):
+         """
+@@ -1255,6 +1257,8 @@ class _AxesBase(martist.Artist):
+         y0, y1 = other.get_ylim()
+         self.set_ylim(y0, y1, emit=False, auto=other.get_autoscaley_on())
+         self.yaxis._scale = other.yaxis._scale
++        self.yaxis.converter = other.yaxis.converter
++        self.yaxis.units = other.yaxis.units
+ 
+     def __clear(self):
+         """Clear the Axes."""
+diff --git a/lib/matplotlib/tests/test_units.py b/lib/matplotlib/tests/test_units.py
+index d3b8c5a716..40ddc21b5d 100644
+--- a/lib/matplotlib/tests/test_units.py
++++ b/lib/matplotlib/tests/test_units.py
+@@ -203,6 +203,16 @@ def test_shared_axis_quantity(quantity_converter):
+     assert ax1.yaxis.get_units() == ax2.yaxis.get_units() == "inches"
+ 
+ 
++def test_shared_axis_twin_categorical():
++    fig, ax1 = plt.subplots()
++    x = ["16 May", "17 May"]
++    ax1.stackplot(x, [-22.7177, 26.585])
++    ax2 = ax1.twinx()
++    ax2.plot(x, [-0.085, -2.983])
++    assert ax1.xaxis.units is ax2.xaxis.units
++    np.testing.assert_allclose(ax1.dataLim.intervaly, [-22.7177, 26.585])
++
++
+ def test_shared_axis_datetime():
+     # datetime uses dates.DateConverter
+     y1 = [datetime(2020, i, 1, tzinfo=timezone.utc) for i in range(1, 13)]

@@ -1,0 +1,48 @@
+diff --git a/lib/matplotlib/axes/_axes.py b/lib/matplotlib/axes/_axes.py
+index 5369eadbde..2165cf2bb7 100644
+--- a/lib/matplotlib/axes/_axes.py
++++ b/lib/matplotlib/axes/_axes.py
+@@ -4848,7 +4848,7 @@ default: :rc:`scatter.edgecolors`
+             Use a linear or log10 scale on the vertical axis.
+ 
+         mincnt : int > 0, default: *None*
+-            If not *None*, only display cells with more than *mincnt*
++            If not *None*, only display cells with at least *mincnt*
+             number of points in the cell.
+ 
+         marginals : bool, default: *False*
+@@ -5012,9 +5012,9 @@ default: :rc:`scatter.edgecolors`
+                 else:
+                     Cs_at_i2[i2[i]].append(C[i])
+             if mincnt is None:
+-                mincnt = 0
++                mincnt = 1
+             accum = np.array(
+-                [reduce_C_function(acc) if len(acc) > mincnt else np.nan
++                [reduce_C_function(acc) if len(acc) >= mincnt else np.nan
+                  for Cs_at_i in [Cs_at_i1, Cs_at_i2]
+                  for acc in Cs_at_i[1:]],  # [1:] drops out-of-range points.
+                 float)
+diff --git a/lib/matplotlib/tests/test_axes.py b/lib/matplotlib/tests/test_axes.py
+index 065d17f953..6e27a05742 100644
+--- a/lib/matplotlib/tests/test_axes.py
++++ b/lib/matplotlib/tests/test_axes.py
+@@ -999,6 +999,18 @@ def test_hexbin_log_clim():
+     assert h.get_clim() == (2, 100)
+ 
+ 
++@pytest.mark.parametrize("mincnt", [0, 1, 2])
++def test_hexbin_mincnt(mincnt):
++    x = np.array([0, 1, 1, 2, 2, 2])
++    y = np.zeros_like(x)
++    fig, ax = plt.subplots()
++    counts = ax.hexbin(x, y, gridsize=(3, 1), mincnt=mincnt)
++    values = ax.hexbin(x, y, C=np.ones_like(x), reduce_C_function=np.sum,
++                       gridsize=(3, 1), mincnt=mincnt)
++    assert_array_equal(counts.get_offsets(), values.get_offsets())
++    assert_array_equal(counts.get_array(), values.get_array())
++
++
+ def test_inverted_limits():
+     # Test gh:1553
+     # Calling invert_xaxis prior to plotting should not disable autoscaling

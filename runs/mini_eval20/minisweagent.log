@@ -1,0 +1,64 @@
+2026-12-28 15:29:32,240 - minisweagent - INFO - Loading dataset princeton-nlp/SWE-Bench_Verified, split test...
+2026-12-28 15:30:06,851 - minisweagent - INFO - Instance filter: 500 -> 20 instances
+2026-12-28 15:30:06,852 - minisweagent - INFO - Running on 20 instances...
+2026-12-28 15:30:06,853 - minisweagent - INFO - Building agent config from specs: ['/opt/miniconda3/envs/hci/lib/python3.11/site-packages/minisweagent/config/benchmarks/swebench.yaml', 'configs/swebench_offline.yaml']
+2026-12-28 15:30:07,854 - minisweagent.environment - DEBUG - Starting container with command: docker run -d --name minisweagent-af756e8a -w /testbed --rm --network none --platform linux/amd64 docker.io/swebench/sweb.eval.x86_64.astropy_1776_astropy-13579:latest sleep 2h
+2026-12-28 15:30:07,855 - minisweagent.environment - DEBUG - Starting container with command: docker run -d --name minisweagent-4418beb6 -w /testbed --rm --network none --platform linux/amd64 docker.io/swebench/sweb.eval.x86_64.astropy_1776_astropy-14508:latest sleep 2h
+2026-12-28 15:30:09,114 - minisweagent.environment - INFO - Started container minisweagent-af756e8a with ID b27c2438543193804184b71e7431726907113df074857e0097c148a04b58f9ad
+2026-12-28 15:30:09,117 - minisweagent.environment - INFO - Started container minisweagent-4418beb6 with ID 49a362726ebbd9cc6a8b65c139554c8fdc6d23e81f0a0917cd351f3f7cd6d1e5
+2026-12-28 15:32:41,896 - minisweagent - INFO - Saved trajectory to 'runs/mini_eval20/astropy__astropy-14508/astropy__astropy-14508.traj.json'
+2026-12-28 15:32:41,912 - minisweagent.environment - DEBUG - Starting container with command: docker run -d --name minisweagent-e1be16d8 -w /testbed --rm --network none --platform linux/amd64 docker.io/swebench/sweb.eval.x86_64.django_1776_django-15103:latest sleep 2h
+2026-12-28 15:32:42,025 - minisweagent.environment - INFO - Started container minisweagent-e1be16d8 with ID 6da2703024336ed67f142b6977842285aae8f427cf2ebd2e663a8406ac55f442
+2026-12-28 15:33:18,616 - minisweagent - INFO - Saved trajectory to 'runs/mini_eval20/django__django-15103/django__django-15103.traj.json'
+2026-12-28 15:33:18,638 - minisweagent.environment - DEBUG - Starting container with command: docker run -d --name minisweagent-6afa80b2 -w /testbed --rm --network none --platform linux/amd64 docker.io/swebench/sweb.eval.x86_64.django_1776_django-16145:latest sleep 2h
+2026-12-28 15:33:18,739 - minisweagent.environment - INFO - Started container minisweagent-6afa80b2 with ID e5b85807a1ae853d992977563b7234cf4b3b6538d7898f0e02fd1d237237b74b
+2026-12-28 15:34:07,269 - minisweagent - INFO - Saved trajectory to 'runs/mini_eval20/astropy__astropy-13579/astropy__astropy-13579.traj.json'
+2026-12-28 15:34:07,285 - minisweagent.environment - DEBUG - Starting container with command: docker run -d --name minisweagent-4618f96d -w /testbed --rm --network none --platform linux/amd64 docker.io/swebench/sweb.eval.x86_64.matplotlib_1776_matplotlib-26113:latest sleep 2h
+2026-12-28 15:34:07,389 - minisweagent.environment - INFO - Started container minisweagent-4618f96d with ID 6f115d9270844b063d42a3bd95a725b336243efe57bcb61f344dfad685109f5f
+2026-12-28 15:35:49,795 - minisweagent - INFO - Saved trajectory to 'runs/mini_eval20/django__django-16145/django__django-16145.traj.json'
+2026-12-28 15:35:49,809 - minisweagent.environment - DEBUG - Starting container with command: docker run -d --name minisweagent-168ce75e -w /testbed --rm --network none --platform linux/amd64 docker.io/swebench/sweb.eval.x86_64.matplotlib_1776_matplotlib-26208:latest sleep 2h
+2026-12-28 15:35:49,931 - minisweagent.environment - INFO - Started container minisweagent-168ce75e with ID b8923e969f755f7f18aaec560817ce4a885af5f6cfa4f3c6de7438bd38a0b472
+2026-12-28 15:38:40,478 - minisweagent - INFO - Saved trajectory to 'runs/mini_eval20/matplotlib__matplotlib-26113/matplotlib__matplotlib-26113.traj.json'
+2026-12-28 15:38:40,491 - minisweagent.environment - DEBUG - Starting container with command: docker run -d --name minisweagent-a3d723a8 -w /testbed --rm --network none --platform linux/amd64 docker.io/swebench/sweb.eval.x86_64.mwaskom_1776_seaborn-3187:latest sleep 2h
+2026-12-28 15:38:40,615 - minisweagent.environment - INFO - Started container minisweagent-a3d723a8 with ID f38252c5e163ef9ab62def2f981778bad8ba9a87a2b4262e1d14debf1415b3f6
+2026-12-28 15:40:44,465 - minisweagent - INFO - Saved trajectory to 'runs/mini_eval20/matplotlib__matplotlib-26208/matplotlib__matplotlib-26208.traj.json'
+2026-12-28 15:40:44,478 - minisweagent.environment - DEBUG - Starting container with command: docker run -d --name minisweagent-a410ee3b -w /testbed --rm --network none --platform linux/amd64 docker.io/swebench/sweb.eval.x86_64.pallets_1776_flask-5014:latest sleep 2h
+2026-12-28 15:40:44,600 - minisweagent.environment - INFO - Started container minisweagent-a410ee3b with ID 9e2469e52f638444c199ae6ca6cdb3773d2fc0a75b19723120993c96103bc8ec
+2026-12-28 15:41:00,471 - minisweagent - INFO - Saved trajectory to 'runs/mini_eval20/pallets__flask-5014/pallets__flask-5014.traj.json'
+2026-12-28 15:41:00,489 - minisweagent.environment - DEBUG - Starting container with command: docker run -d --name minisweagent-72b0c440 -w /testbed --rm --network none --platform linux/amd64 docker.io/swebench/sweb.eval.x86_64.psf_1776_requests-2931:latest sleep 2h
+2026-12-28 15:41:00,588 - minisweagent.environment - INFO - Started container minisweagent-72b0c440 with ID f82ef66ff979e875019d104a3cbf9793a4c9d698edf75a6348acb349d924b529
+2026-12-28 15:41:32,963 - minisweagent - INFO - Saved trajectory to 'runs/mini_eval20/psf__requests-2931/psf__requests-2931.traj.json'
+2026-12-28 15:41:32,979 - minisweagent.environment - DEBUG - Starting container with command: docker run -d --name minisweagent-1d67954d -w /testbed --rm --network none --platform linux/amd64 docker.io/swebench/sweb.eval.x86_64.pydata_1776_xarray-2905:latest sleep 2h
+2026-12-28 15:41:33,081 - minisweagent.environment - INFO - Started container minisweagent-1d67954d with ID 39824ab4b43945c30ed4f129746780cba0a9856f6fc373c187c6ebbf266e656a
+2026-12-28 15:42:49,688 - minisweagent - INFO - Saved trajectory to 'runs/mini_eval20/pydata__xarray-2905/pydata__xarray-2905.traj.json'
+2026-12-28 15:42:49,699 - minisweagent.environment - DEBUG - Starting container with command: docker run -d --name minisweagent-d83dde56 -w /testbed --rm --network none --platform linux/amd64 docker.io/swebench/sweb.eval.x86_64.pydata_1776_xarray-6992:latest sleep 2h
+2026-12-28 15:42:49,835 - minisweagent.environment - INFO - Started container minisweagent-d83dde56 with ID c13fcd02de0526763fe89d4e5a9f8daccc4aee73dd05f486d773ba96535f1146
+2026-12-28 15:44:33,232 - minisweagent - INFO - Saved trajectory to 'runs/mini_eval20/pydata__xarray-6992/pydata__xarray-6992.traj.json'
+2026-12-28 15:44:33,242 - minisweagent.environment - DEBUG - Starting container with command: docker run -d --name minisweagent-b14b1815 -w /testbed --rm --network none --platform linux/amd64 docker.io/swebench/sweb.eval.x86_64.pylint-dev_1776_pylint-4551:latest sleep 2h
+2026-12-28 15:44:33,357 - minisweagent.environment - INFO - Started container minisweagent-b14b1815 with ID ff9df020ceda3066a6541798dcc19f1f3b15dbee4578d6ba3aff6cb7e0ccfff0
+2026-12-28 15:51:06,440 - minisweagent - INFO - Saved trajectory to 'runs/mini_eval20/mwaskom__seaborn-3187/mwaskom__seaborn-3187.traj.json'
+2026-12-28 15:51:06,444 - minisweagent.environment - DEBUG - Starting container with command: docker run -d --name minisweagent-af9c1c31 -w /testbed --rm --network none --platform linux/amd64 docker.io/swebench/sweb.eval.x86_64.pylint-dev_1776_pylint-8898:latest sleep 2h
+2026-12-28 15:51:06,546 - minisweagent.environment - INFO - Started container minisweagent-af9c1c31 with ID 0c78f5773bac49dc534ed35db5cc5fcc8ef1a17cd9369a135e5bb9862c223c06
+2026-12-28 15:55:57,255 - minisweagent - INFO - Saved trajectory to 'runs/mini_eval20/pylint-dev__pylint-4551/pylint-dev__pylint-4551.traj.json'
+2026-12-28 15:55:57,267 - minisweagent.environment - DEBUG - Starting container with command: docker run -d --name minisweagent-56b022e9 -w /testbed --rm --network none --platform linux/amd64 docker.io/swebench/sweb.eval.x86_64.pytest-dev_1776_pytest-10356:latest sleep 2h
+2026-12-28 15:55:57,388 - minisweagent.environment - INFO - Started container minisweagent-56b022e9 with ID 74313df99def49ef66363bdd18d8f5591cf42a78dd5a6d053e6d39cf8dd5498c
+2026-12-28 15:56:58,241 - minisweagent - INFO - Saved trajectory to 'runs/mini_eval20/pylint-dev__pylint-8898/pylint-dev__pylint-8898.traj.json'
+2026-12-28 15:56:58,257 - minisweagent.environment - DEBUG - Starting container with command: docker run -d --name minisweagent-c3b30dac -w /testbed --rm --network none --platform linux/amd64 docker.io/swebench/sweb.eval.x86_64.pytest-dev_1776_pytest-5787:latest sleep 2h
+2026-12-28 15:56:58,411 - minisweagent.environment - INFO - Started container minisweagent-c3b30dac with ID cb80b9b870089faeeef0282895cbd6d473ea082fcd0bd6e12e88008102150795
+2026-12-28 16:01:24,428 - minisweagent - INFO - Saved trajectory to 'runs/mini_eval20/pytest-dev__pytest-5787/pytest-dev__pytest-5787.traj.json'
+2026-12-28 16:01:24,440 - minisweagent.environment - DEBUG - Starting container with command: docker run -d --name minisweagent-df36b490 -w /testbed --rm --network none --platform linux/amd64 docker.io/swebench/sweb.eval.x86_64.scikit-learn_1776_scikit-learn-25102:latest sleep 2h
+2026-12-28 16:01:24,591 - minisweagent.environment - INFO - Started container minisweagent-df36b490 with ID fbd49c162e59bfc6bf6d904a76851a0e7288fc4757a1c09da5a42298a7639178
+2026-12-28 16:03:24,538 - minisweagent - INFO - Saved trajectory to 'runs/mini_eval20/pytest-dev__pytest-10356/pytest-dev__pytest-10356.traj.json'
+2026-12-28 16:03:24,547 - minisweagent.environment - DEBUG - Starting container with command: docker run -d --name minisweagent-35f7fa23 -w /testbed --rm --network none --platform linux/amd64 docker.io/swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-7440:latest sleep 2h
+2026-12-28 16:03:24,752 - minisweagent.environment - INFO - Started container minisweagent-35f7fa23 with ID b754fc31a8c9e86e80869993d77e58f5c58962da726b90b22cfb368f0687eedf
+2026-12-28 16:11:12,477 - minisweagent - INFO - Saved trajectory to 'runs/mini_eval20/sphinx-doc__sphinx-7440/sphinx-doc__sphinx-7440.traj.json'
+2026-12-28 16:11:12,491 - minisweagent.environment - DEBUG - Starting container with command: docker run -d --name minisweagent-3e739e87 -w /testbed --rm --network none --platform linux/amd64 docker.io/swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-7590:latest sleep 2h
+2026-12-28 16:11:12,601 - minisweagent.environment - INFO - Started container minisweagent-3e739e87 with ID e9880a8c12dcec8ee218195a8e9598b1ab0d0f3256049c519726cc6b0bdfc0c3
+2026-12-28 16:13:11,593 - minisweagent - INFO - Saved trajectory to 'runs/mini_eval20/scikit-learn__scikit-learn-25102/scikit-learn__scikit-learn-25102.traj.json'
+2026-12-28 16:13:11,608 - minisweagent.environment - DEBUG - Starting container with command: docker run -d --name minisweagent-73a12482 -w /testbed --rm --network none --platform linux/amd64 docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-13878:latest sleep 2h
+2026-12-28 16:13:11,709 - minisweagent.environment - INFO - Started container minisweagent-73a12482 with ID abd8ef008bed49f6f3aec08348248b20d7bd84a43806c92d33cda30cdfc0e820
+2026-12-28 16:17:39,161 - minisweagent - INFO - Saved trajectory to 'runs/mini_eval20/sphinx-doc__sphinx-7590/sphinx-doc__sphinx-7590.traj.json'
+2026-12-28 16:17:39,177 - minisweagent.environment - DEBUG - Starting container with command: docker run -d --name minisweagent-762bf01f -w /testbed --rm --network none --platform linux/amd64 docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-18199:latest sleep 2h
+2026-12-28 16:17:39,284 - minisweagent.environment - INFO - Started container minisweagent-762bf01f with ID 23f3e8c2135610322487ed69eb048d6d634dbd24c60ce5f844038a25f9947e89
+2026-12-28 16:19:25,386 - minisweagent - INFO - Saved trajectory to 'runs/mini_eval20/sympy__sympy-18199/sympy__sympy-18199.traj.json'
+2026-12-28 16:43:54,021 - minisweagent - INFO - Saved trajectory to 'runs/mini_eval20/sympy__sympy-13878/sympy__sympy-13878.traj.json'

@@ -1,0 +1,207 @@
+diff --git a/sympy/stats/crv_types.py b/sympy/stats/crv_types.py
+index fff7da80a..40e5a8b68 100644
+--- a/sympy/stats/crv_types.py
++++ b/sympy/stats/crv_types.py
+@@ -47,7 +47,8 @@
+ 
+ from sympy import (log, sqrt, pi, S, Dummy, Interval, sympify, gamma,
+                    Piecewise, And, Eq, binomial, factorial, Sum, floor, Abs,
+-                   Lambda, Basic, lowergamma, erf, erfc, I)
++                   Lambda, Basic, lowergamma, uppergamma, hyper, asin, erf,
++                   erfc, I, Subs)
+ from sympy import beta as beta_fn
+ from sympy import cos, exp, besseli
+ from sympy.stats.crv import (SingleContinuousPSpace, SingleContinuousDistribution,
+@@ -150,9 +151,20 @@ def rv(symbol, cls, args):
+ class ArcsinDistribution(SingleContinuousDistribution):
+     _argnames = ('a', 'b')
+ 
++    @property
++    def set(self):
++        return Interval(self.a, self.b)
++
+     def pdf(self, x):
+         return 1/(pi*sqrt((x - self.a)*(self.b - x)))
+ 
++    def _cdf(self, x):
++        a, b = self.a, self.b
++        return Piecewise(
++            (2*asin(sqrt((x - a)/(b - a)))/pi, And(a <= x, x <= b)),
++            (S.One, x > b),
++            (S.Zero, True))
++
+ def Arcsin(name, a=0, b=1):
+     r"""
+     Create a Continuous Random Variable with an arcsin distribution.
+@@ -666,10 +678,20 @@ def ChiSquared(name, k):
+ class DagumDistribution(SingleContinuousDistribution):
+     _argnames = ('p', 'a', 'b')
+ 
++    @property
++    def set(self):
++        return Interval(0, oo)
++
+     def pdf(self, x):
+         p, a, b = self.p, self.a, self.b
+         return a*p/x*((x/b)**(a*p)/(((x/b)**a + 1)**(p + 1)))
+ 
++    def _cdf(self, x):
++        p, a, b = self.p, self.a, self.b
++        return Piecewise(
++            ((1 + (x/b)**(-a))**(-p), x > 0),
++            (S.Zero, True))
++
+ 
+ def Dagum(name, p, a, b):
+     r"""
+@@ -786,7 +808,7 @@ def Erlang(name, k, l):
+     .. [2] http://mathworld.wolfram.com/ErlangDistribution.html
+     """
+ 
+-    return rv(name, GammaDistribution, (k, 1/l))
++    return rv(name, GammaDistribution, (k, S.One/l))
+ 
+ #-------------------------------------------------------------------------------
+ # Exponential distribution -----------------------------------------------------
+@@ -1032,7 +1054,9 @@ def FisherZ(name, d1, d2):
+ class FrechetDistribution(SingleContinuousDistribution):
+     _argnames = ('a', 's', 'm')
+ 
+-    set = Interval(0, oo)
++    @property
++    def set(self):
++        return Interval(self.m, oo)
+ 
+     def __new__(cls, a, s=1, m=0):
+         a, s, m = list(map(sympify, (a, s, m)))
+@@ -1042,6 +1066,12 @@ def pdf(self, x):
+         a, s, m = self.a, self.s, self.m
+         return a/s * ((x-m)/s)**(-1-a) * exp(-((x-m)/s)**(-a))
+ 
++    def _cdf(self, x):
++        a, s, m = self.a, self.s, self.m
++        return Piecewise(
++            (exp(-((x - m)/s)**(-a)), x > m),
++            (S.Zero, True))
++
+ def Frechet(name, a, s=1, m=0):
+     r"""
+     Create a continuous random variable with a Frechet distribution.
+@@ -1111,6 +1141,12 @@ def pdf(self, x):
+     def sample(self):
+         return random.gammavariate(self.k, self.theta)
+ 
++    def _cdf(self, x):
++        k, theta = self.k, self.theta
++        return Piecewise(
++            (lowergamma(k, x/theta)/gamma(k), x >= 0),
++            (S.Zero, True))
++
+ 
+ def Gamma(name, k, theta):
+     r"""
+@@ -1200,6 +1236,12 @@ def pdf(self, x):
+         a, b = self.a, self.b
+         return b**a/gamma(a) * x**(-a-1) * exp(-b/x)
+ 
++    def _cdf(self, x):
++        a, b = self.a, self.b
++        return Piecewise(
++            (uppergamma(a, b/x)/gamma(a), x > 0),
++            (S.Zero, True))
++
+ def GammaInverse(name, a, b):
+     r"""
+     Create a continuous random variable with an inverse Gamma distribution.
+@@ -1374,7 +1416,7 @@ def Gompertz(name, b, eta):
+ class KumaraswamyDistribution(SingleContinuousDistribution):
+     _argnames = ('a', 'b')
+ 
+-    set = Interval(0, oo)
++    set = Interval(0, 1)
+ 
+     @staticmethod
+     def check(a, b):
+@@ -1385,6 +1427,13 @@ def pdf(self, x):
+         a, b = self.a, self.b
+         return a * b * x**(a-1) * (1-x**a)**(b-1)
+ 
++    def _cdf(self, x):
++        a, b = self.a, self.b
++        return Piecewise(
++            (1 - (1 - x**a)**b, And(x >= 0, x <= 1)),
++            (S.One, x > 1),
++            (S.Zero, True))
++
+ def Kumaraswamy(name, a, b):
+     r"""
+     Create a Continuous Random Variable with a Kumaraswamy distribution.
+@@ -1445,6 +1494,12 @@ def pdf(self, x):
+         mu, b = self.mu, self.b
+         return 1/(2*b)*exp(-Abs(x - mu)/b)
+ 
++    def _cdf(self, x):
++        mu, b = self.mu, self.b
++        return Piecewise(
++            (exp((x - mu)/b)/2, x < mu),
++            (1 - exp(-(x - mu)/b)/2, True))
++
+ 
+ def Laplace(name, mu, b):
+     r"""
+@@ -1501,6 +1556,10 @@ def pdf(self, x):
+         mu, s = self.mu, self.s
+         return exp(-(x - mu)/s)/(s*(1 + exp(-(x - mu)/s))**2)
+ 
++    def _cdf(self, x):
++        mu, s = self.mu, self.s
++        return 1/(1 + exp(-(x - mu)/s))
++
+ 
+ def Logistic(name, mu, s):
+     r"""
+@@ -1711,6 +1770,12 @@ def pdf(self, x):
+         mu, omega = self.mu, self.omega
+         return 2*mu**mu/(gamma(mu)*omega**mu)*x**(2*mu - 1)*exp(-mu/omega*x**2)
+ 
++    def _cdf(self, x):
++        mu, omega = self.mu, self.omega
++        return Piecewise(
++            (lowergamma(mu, mu*x**2/omega)/gamma(mu), x >= 0),
++            (S.Zero, True))
++
+ 
+ def Nakagami(name, mu, omega):
+     r"""
+@@ -2227,6 +2292,11 @@ def pdf(self, x):
+         nu = self.nu
+         return 1/(sqrt(nu)*beta_fn(S(1)/2, nu/2))*(1 + x**2/nu)**(-(nu + 1)/2)
+ 
++    def _cdf(self, x):
++        nu = self.nu
++        return S.Half + x*gamma((nu + 1)/2)/(sqrt(pi*nu)*gamma(nu/2))*hyper(
++            (S.Half, (nu + 1)/2), (S(3)/2,), -x**2/nu)
++
+ 
+ def StudentT(name, nu):
+     r"""
+@@ -2554,6 +2624,19 @@ def pdf(self, x):
+         return 1/factorial(
+             n - 1)*Sum((-1)**k*binomial(n, k)*(x - k)**(n - 1), (k, 0, floor(x)))
+ 
++    def _cdf(self, x):
++        n = self.n
++        k = Dummy("k")
++        m = Dummy("m", integer=True, positive=True)
++        cdf = Sum((-1)**k*binomial(m, k)*(x - k)**m, (k, 0, floor(x)))
++        # Defer substitution of n so that Sum.doit() does not try to
++        # evaluate the sum with a symbolic upper limit.
++        cdf = Subs(cdf, m, n)
++        return Piecewise(
++            (cdf/factorial(n), And(x >= 0, x <= n)),
++            (S.One, x > n),
++            (S.Zero, True))
++
+ 
+ 
+ def UniformSum(name, n):

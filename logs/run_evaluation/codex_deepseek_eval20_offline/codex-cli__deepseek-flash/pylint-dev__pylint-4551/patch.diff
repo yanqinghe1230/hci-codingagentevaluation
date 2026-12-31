@@ -1,0 +1,87 @@
+diff --git a/pylint/pyreverse/inspector.py b/pylint/pyreverse/inspector.py
+index 8fa12202..184d785d 100644
+--- a/pylint/pyreverse/inspector.py
++++ b/pylint/pyreverse/inspector.py
+@@ -60,6 +60,56 @@ def interfaces(node, herited=True, handler_func=_iface_hdlr):
+         raise astroid.exceptions.InferenceError()
+ 
+ 
++def _infer_type_annotation(annotation):
++    """Infer the types described by a type annotation."""
++    try:
++        return set(annotation.infer())
++    except astroid.InferenceError:
++        return set()
++
++
++def _get_type_annotation(node):
++    """Return the annotation associated with an assignment or name."""
++    if isinstance(node, astroid.AnnAssign):
++        return node.annotation
++    if isinstance(node, astroid.AssignName):
++        if isinstance(node.parent, astroid.AnnAssign):
++            return node.parent.annotation
++        if isinstance(node.parent, astroid.Arguments):
++            arguments = node.parent
++            for args, annotations in (
++                (arguments.posonlyargs, arguments.posonlyargs_annotations),
++                (arguments.args, arguments.annotations),
++                (arguments.kwonlyargs, arguments.kwonlyargs_annotations),
++            ):
++                for arg, annotation in zip(args or (), annotations or ()):
++                    if arg is node:
++                        return annotation
++            if arguments.vararg == node.name:
++                return arguments.varargannotation
++            if arguments.kwarg == node.name:
++                return arguments.kwargannotation
++    if isinstance(node, astroid.AssignAttr):
++        if isinstance(node.parent, astroid.AnnAssign):
++            return node.parent.annotation
++        if isinstance(node.parent, astroid.Assign) and any(
++            target is node for target in node.parent.targets
++        ):
++            value = node.parent.value
++            if isinstance(value, astroid.Name):
++                return _get_type_annotation(value)
++    if isinstance(node, astroid.Name):
++        try:
++            _, definitions = node.lookup(node.name)
++        except astroid.exceptions.AstroidError:
++            return None
++        for definition in definitions:
++            annotation = _get_type_annotation(definition)
++            if annotation is not None:
++                return annotation
++    return None
++
++
+ class IdGeneratorMixIn:
+     """Mixin adding the ability to generate integer uid."""
+ 
+@@ -217,6 +267,12 @@ class Linker(IdGeneratorMixIn, utils.LocalsVisitor):
+                 else:
+                     self.visit_module(frame)
+ 
++            annotation = _get_type_annotation(node)
++            if annotation is not None:
++                values = _infer_type_annotation(annotation)
++                if values:
++                    frame.locals_type[node.name] = list(values)
++                    return
+             current = frame.locals_type[node.name]
+             values = set(node.infer())
+             frame.locals_type[node.name] = list(set(current) | values)
+@@ -230,6 +286,12 @@ class Linker(IdGeneratorMixIn, utils.LocalsVisitor):
+         handle instance_attrs_type
+         """
+         try:
++            annotation = _get_type_annotation(node)
++            if annotation is not None:
++                values = _infer_type_annotation(annotation)
++                if values:
++                    parent.instance_attrs_type[node.attrname] = list(values)
++                    return
+             values = set(node.infer())
+             current = set(parent.instance_attrs_type[node.attrname])
+             parent.instance_attrs_type[node.attrname] = list(current | values)

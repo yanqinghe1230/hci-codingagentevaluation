@@ -1,0 +1,79 @@
+diff --git a/pylint/config/argument.py b/pylint/config/argument.py
+index 30a5fd175..c1af8df22 100644
+--- a/pylint/config/argument.py
++++ b/pylint/config/argument.py
+@@ -111,18 +111,69 @@ def _regex_transformer(value: str) -> Pattern[str]:
+         raise argparse.ArgumentTypeError(msg) from e
+ 
+ 
++def _split_regex(value: str) -> list[str]:
++    """Split a comma separated list of regular expressions.
++
++    Commas inside regular expression constructs and escaped commas are kept
++    as part of the expression.
++    """
++    patterns: list[str] = []
++    pattern: list[str] = []
++    nesting = 0
++    in_character_class = False
++    character_class_state = 0
++    index = 0
++    while index < len(value):
++        char = value[index]
++        if char == "\\" and index + 1 < len(value):
++            if in_character_class:
++                character_class_state = 3
++            if value[index + 1] == ",":
++                pattern.append(",")
++            else:
++                pattern.extend(value[index : index + 2])
++            index += 2
++            continue
++        if in_character_class:
++            if char == "]" and character_class_state == 3:
++                in_character_class = False
++            elif char == "^" and character_class_state == 1:
++                character_class_state = 2
++            else:
++                character_class_state = 3
++            pattern.append(char)
++        elif char == "[":
++            in_character_class = True
++            character_class_state = 1
++            pattern.append(char)
++        elif char in "({":
++            nesting += 1
++            pattern.append(char)
++        elif char in ")}":
++            nesting = max(0, nesting - 1)
++            pattern.append(char)
++        elif char == "," and nesting == 0:
++            part = "".join(pattern).strip()
++            if part:
++                patterns.append(part)
++            pattern = []
++        else:
++            pattern.append(char)
++        index += 1
++    part = "".join(pattern).strip()
++    if part:
++        patterns.append(part)
++    return patterns
++
+ def _regexp_csv_transfomer(value: str) -> Sequence[Pattern[str]]:
+     """Transforms a comma separated list of regular expressions."""
+-    patterns: list[Pattern[str]] = []
+-    for pattern in _csv_transformer(value):
+-        patterns.append(_regex_transformer(pattern))
+-    return patterns
++    return [_regex_transformer(pattern) for pattern in _split_regex(value)]
+ 
+ 
+ def _regexp_paths_csv_transfomer(value: str) -> Sequence[Pattern[str]]:
+     """Transforms a comma separated list of regular expressions paths."""
+     patterns: list[Pattern[str]] = []
+-    for pattern in _csv_transformer(value):
++    for pattern in _split_regex(value):
+         patterns.append(
+             re.compile(
+                 str(pathlib.PureWindowsPath(pattern)).replace("\\", "\\\\")

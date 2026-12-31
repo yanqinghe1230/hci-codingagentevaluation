@@ -1,0 +1,63 @@
+diff --git a/src/_pytest/mark/structures.py b/src/_pytest/mark/structures.py
+index 800a25c92..e77b3e440 100644
+--- a/src/_pytest/mark/structures.py
++++ b/src/_pytest/mark/structures.py
+@@ -355,11 +355,44 @@ class MarkDecorator:
+         return self.with_args(*args, **kwargs)
+ 
+ 
+-def get_unpacked_marks(obj: object) -> Iterable[Mark]:
+-    """Obtain the unpacked marks that are stored on an object."""
+-    mark_list = getattr(obj, "pytestmark", [])
+-    if not isinstance(mark_list, list):
+-        mark_list = [mark_list]
++def get_unpacked_marks(
++    obj: object,
++    *,
++    consider_mro: bool = True,
++) -> Iterable[Mark]:
++    """Obtain the unpacked marks that are stored on an object.
++
++    Args:
++        obj: The object to get the marks from.
++        consider_mro: Whether to consider the MRO when getting marks.
++    """
++    if isinstance(obj, type):
++        # If the object is a class, get the marks of all its bases...
++        mro = obj.__mro__ if consider_mro else (obj,)
++        mark_list = []
++        for cls in mro:
++            # ... by looking at each class' own ``pytestmark`` attribute,
++            # to avoid picking up the same inherited attribute multiple times.
++            marks = cls.__dict__.get("pytestmark", [])
++            if not isinstance(marks, list):
++                marks = [marks]
++            mark_list.extend(marks)
++
++        if consider_mro:
++            # A custom metaclass can provide ``pytestmark`` (for example as a
++            # property aggregating the marks of the class hierarchy). Respect
++            # it, taking care not to add marks which were already gathered.
++            if inspect.getattr_static(type(obj), "pytestmark", None) is not None:
++                marks = getattr(obj, "pytestmark", [])
++                if not isinstance(marks, list):
++                    marks = [marks]
++                for mark in marks:
++                    if not any(mark is existing for existing in mark_list):
++                        mark_list.append(mark)
++    else:
++        mark_list = getattr(obj, "pytestmark", [])
++        if not isinstance(mark_list, list):
++            mark_list = [mark_list]
+     return normalize_mark_list(mark_list)
+ 
+ 
+@@ -388,7 +421,7 @@ def store_mark(obj, mark: Mark) -> None:
+     assert isinstance(mark, Mark), mark
+     # Always reassign name to avoid updating pytestmark in a reference that
+     # was only borrowed.
+-    obj.pytestmark = [*get_unpacked_marks(obj), mark]
++    obj.pytestmark = [*get_unpacked_marks(obj, consider_mro=False), mark]
+ 
+ 
+ # Typing for builtin pytest marks. This is cheating; it gives builtin marks
